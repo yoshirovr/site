@@ -6,9 +6,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
   /* Tema e idioma salvos (antes de pintar a página, pra não piscar) */
+  /* Guarda em localStorage E em cookie de 1 ano: se o navegador limpar um, o outro segura a escolha */
+  window.yvPref = {
+    get: function (k) {
+      var v = null;
+      try { v = localStorage.getItem(k); } catch (e) {}
+      if (v) return v;
+      var m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : null;
+    },
+    set: function (k, v) {
+      try { localStorage.setItem(k, v); } catch (e) {}
+      try { document.cookie = k + '=' + encodeURIComponent(v) + '; max-age=31536000; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {}
+    }
+  };
   (function () {
-    var d = document.documentElement, t = null, l = null;
-    try { t = localStorage.getItem('yv-theme'); l = localStorage.getItem('yv-lang'); } catch (e) {}
+    var d = document.documentElement, t = yvPref.get('yv-theme'), l = yvPref.get('yv-lang');
     d.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
     d.setAttribute('lang', l === 'en' ? 'en' : l === 'es' ? 'es' : 'pt-BR');
   })();
@@ -1032,6 +1045,7 @@
 
   /* MarcoVR: cartão escuro com o mesmo azul */
   html[data-theme="dark"] .p-marco { background: #121B23; border-color: #22384B; }
+  html[data-theme="dark"] .p-marco .logo-img { filter: brightness(1.12) saturate(1.1); }
   html[data-theme="dark"] .p-marco .kind { background: rgba(79, 172, 254, .14); color: #7CC4FF; }
   html[data-theme="dark"] .p-marco .chips span { background: rgba(79, 172, 254, .08); color: #B9DCF5; border-color: rgba(79, 172, 254, .22); }
   html[data-theme="dark"] .marco-tip { background: linear-gradient(110deg, rgba(79, 172, 254, .14), rgba(0, 242, 254, .09)); border-color: rgba(79, 172, 254, .3); color: #CDE9FA; }
@@ -1297,7 +1311,7 @@
         <!-- MarcoVR -->
         <article class="partner p-marco" aria-labelledby="marco-t">
           <span class="kind">Loja de VR</span>
-          <h3 id="marco-t"><img class="logo-img" src="assets/marcovr-logo.png" alt="MarcoVR" width="400" height="120"></h3>
+          <h3 id="marco-t"><img class="logo-img" src="assets/marcovr-logo.png?v=2" alt="MarcoVR" width="400" height="120"></h3>
           <p class="slogan">Faça parte desse mundo!</p>
           <p class="desc">A loja do Marco Pereira, onde comprei meu VR. Headsets novos e seminovos, acessórios e consultoria pra entrar no VR.</p>
           <div class="chips"><span>Headsets novos e seminovos</span><span>Consultoria</span><span>Grupo VIP</span></div>
@@ -1408,12 +1422,6 @@
       <div class="collab-rail" id="collab-rail">
         <button class="rail-btn prev" type="button" aria-label="Voltar" data-track="off"><svg class="i"><use href="#chev"/></svg></button>
         <div class="collab-track" id="collab-track">
-          <article class="collab" data-handle="sr_bjorn" style="--c:#9B3CF0">
-            <img class="bg" src="assets/criadores/sr_bjorn.jpg" alt="" width="96" height="96" loading="lazy">
-            <span class="collab-av"><img src="assets/criadores/sr_bjorn.jpg" alt="" width="96" height="96" loading="lazy"></span>
-            <h3 class="collab-name">@sr_bjorn</h3>
-            <div class="collab-acts"><a class="collab-go" href="https://www.instagram.com/sr_bjorn/" target="_blank" rel="noopener"><svg class="i"><use href="#ig"/></svg> Perfil</a></div>
-          </article>
           <article class="collab" data-handle="foxyy_momori" style="--c:#E0559F">
             <img class="bg" src="assets/criadores/foxyy_momori.jpg" alt="" width="96" height="96" loading="lazy">
             <span class="collab-av"><img src="assets/criadores/foxyy_momori.jpg" alt="" width="96" height="96" loading="lazy"></span>
@@ -1599,6 +1607,12 @@
             <span class="collab-av"><img src="assets/criadores/macvisk.jpg" alt="" width="96" height="96" loading="lazy"></span>
             <h3 class="collab-name">@macvisk</h3>
             <div class="collab-acts"><a class="collab-go" href="https://www.instagram.com/macvisk/" target="_blank" rel="noopener"><svg class="i"><use href="#ig"/></svg> Perfil</a></div>
+          </article>
+          <article class="collab" data-handle="sr_bjorn" style="--c:#9B3CF0">
+            <img class="bg" src="assets/criadores/sr_bjorn.jpg" alt="" width="96" height="96" loading="lazy">
+            <span class="collab-av"><img src="assets/criadores/sr_bjorn.jpg" alt="" width="96" height="96" loading="lazy"></span>
+            <h3 class="collab-name">@sr_bjorn</h3>
+            <div class="collab-acts"><a class="collab-go" href="https://www.instagram.com/sr_bjorn/" target="_blank" rel="noopener"><svg class="i"><use href="#ig"/></svg> Perfil</a></div>
           </article>
         </div>
         <button class="rail-btn next" type="button" aria-label="Avançar" data-track="off"><svg class="i"><use href="#chev"/></svg></button>
@@ -3175,7 +3189,7 @@
       var b = ev.target.closest('[data-lang]');
       if (!b) return;
       var l = b.getAttribute('data-lang');
-      try { localStorage.setItem('yv-lang', l); } catch (e) {}
+      yvPref.set('yv-lang', l);
       apply(l);
       setMenu(false);
       btn.focus();
@@ -3203,7 +3217,7 @@
       root.classList.add('theme-anim');
       clearTimeout(animT); animT = setTimeout(function () { root.classList.remove('theme-anim'); }, 450);
       root.setAttribute('data-theme', dark ? 'dark' : 'light');
-      try { localStorage.setItem('yv-theme', dark ? 'dark' : 'light'); } catch (e) {}
+      yvPref.set('yv-theme', dark ? 'dark' : 'light');
       syncTheme();
     });
 
